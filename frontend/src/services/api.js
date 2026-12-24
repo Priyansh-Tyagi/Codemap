@@ -1,4 +1,5 @@
 import axios from "axios";
+import { isDemoId, loadDemo } from "./demo";
 
 // In dev this defaults to the local backend. For a deployed frontend, set
 // VITE_API_BASE_URL at build time to point at the deployed backend's URL
@@ -62,11 +63,16 @@ export async function analyzeRepository(source) {
 }
 
 export async function getProjectGraph(projectId) {
+  if (isDemoId(projectId)) return (await loadDemo(projectId)).graph;
   const { data } = await api.get(`/projects/${projectId}/graph`);
   return data;
 }
 
 export async function getProjectSummary(projectId) {
+  if (isDemoId(projectId)) {
+    const { summary, snapshotDate } = await loadDemo(projectId);
+    return { ...summary, snapshotDate };
+  }
   const { data } = await api.get(`/projects/${projectId}`);
   return data;
 }
@@ -82,6 +88,7 @@ export async function getProjectMetrics(projectId) {
 }
 
 export async function getFileImpact(projectId, filePath) {
+  if (isDemoId(projectId)) return (await loadDemo(projectId)).impact[filePath];
   const { data } = await api.get(
     `/projects/${projectId}/files/${encodeFilePath(filePath)}/impact`
   );
@@ -89,6 +96,7 @@ export async function getFileImpact(projectId, filePath) {
 }
 
 export async function getProjectTour(projectId, mode = "trace") {
+  if (isDemoId(projectId)) return (await loadDemo(projectId)).tour[mode];
   const { data } = await api.get(`/projects/${projectId}/tour`, { params: { mode } });
   return data;
 }

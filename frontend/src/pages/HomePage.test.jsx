@@ -131,14 +131,13 @@ describe("HomePage", () => {
     expect(screen.getByLabelText("Repository source")).toHaveAttribute("placeholder", expect.stringContaining("github.com"));
   });
 
-  it("an example chip fills in a real repo URL and switches to GitHub mode", async () => {
+  it("an example chip opens its snapshot without calling the server", async () => {
     const user = userEvent.setup();
     renderHome();
-    await user.click(await screen.findByRole("button", { name: "Local path" }));
-    await user.click(screen.getByRole("button", { name: "pallets/flask" }));
+    await user.click(await screen.findByRole("button", { name: "pallets/flask" }));
 
-    expect(screen.getByLabelText("Repository source")).toHaveValue("https://github.com/pallets/flask");
-    expect(screen.getByRole("button", { name: "GitHub URL" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("probe")).toHaveTextContent("/p/demo-flask");
+    expect(analyzeRepository).not.toHaveBeenCalled();
   });
 
   it("hides the local-folder option entirely when the server has it disabled", async () => {

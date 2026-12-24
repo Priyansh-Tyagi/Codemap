@@ -14,6 +14,7 @@ import FocusControls from "../components/FocusControls";
 import ImpactPanel from "../components/ImpactPanel";
 import { getProjectGraph, getProjectSummary, getProjectTour } from "../services/api";
 import { useServerStatusContext, isStorageDegraded } from "../hooks/serverStatusContext";
+import { isDemoId } from "../services/demo";
 import { describeApiError } from "../utils/apiError";
 import { emptyFilters, computeVisibleNodeIds } from "../utils/filterNodes";
 import { LARGE_GRAPH_THRESHOLD, neighborhoodIds, pickFocusStart } from "../utils/focusNeighborhood";
@@ -33,7 +34,9 @@ export default function ProjectPage() {
   const [copied, setCopied] = useState(false);
   // When backup storage is offline, a link made now dies with the next server
   // restart. Say so exactly where the link is copied, not only in a banner.
-  const linkMayExpire = isStorageDegraded(useServerStatusContext());
+  // Demo links are static files, so storage trouble can't expire them.
+  const storageDegraded = isStorageDegraded(useServerStatusContext());
+  const linkMayExpire = storageDegraded && !isDemoId(projectId);
   const [copyFailed, setCopyFailed] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   // Focus mode: draw only the selected file's neighborhood. Large projects open in it.
@@ -192,6 +195,14 @@ export default function ProjectPage() {
           >
             {stats.sourceType === "github" ? <GitBranch size={13} aria-hidden="true" /> : <FolderOpen size={13} aria-hidden="true" />}
             <span className="truncate">{stats.sourceLabel}</span>
+          </span>
+        )}
+        {stats?.snapshotDate && (
+          <span
+            className="inline-flex items-center h-6 px-2 rounded-full border border-line-strong text-[11.5px] font-medium text-fg-soft whitespace-nowrap"
+            title="A saved analysis. Use New analysis for live results."
+          >
+            Snapshot {stats.snapshotDate}
           </span>
         )}
         {stats?.isPrivate && (

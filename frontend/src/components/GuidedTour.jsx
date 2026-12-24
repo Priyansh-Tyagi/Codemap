@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Compass, Sparkles, X } from "lucide-react";
 import { getProjectTour, narrateProjectTour } from "../services/api";
+import { isDemoId } from "../services/demo";
 import { describeApiError } from "../utils/apiError";
 
 const MODES = [
@@ -137,7 +138,7 @@ export default function GuidedTour({ projectId, onSelectFile, onClose }) {
         )}
         {status === "ready" && stops.length > 0 && (
           <>
-            {!narrated && (
+            {!narrated && !isDemoId(projectId) && (
               <button
                 type="button"
                 onClick={handleNarrate}
