@@ -6,12 +6,13 @@ import AuthStatus from "../components/AuthStatus";
 import ThemeToggle from "../components/ThemeToggle";
 import HeroGraph from "../components/HeroGraph";
 import { analyzeRepository, getServerConfig } from "../services/api";
+import { DEMOS, demoPath } from "../services/demo";
 import { describeApiError } from "../utils/apiError";
 import { useServerStatusContext } from "../hooks/serverStatusContext";
 
 // Real, public repos that analyze well - so a visitor can see a result in
 // one click instead of having to find a repo first.
-const EXAMPLES = ["pallets/flask", "expressjs/express", "fastapi/full-stack-fastapi-template"];
+const EXAMPLES = Object.keys(DEMOS);
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -99,12 +100,6 @@ export default function HomePage() {
   runRef.current = runAnalysis;
   giveUpRef.current = giveUpWaiting;
 
-  function tryExample(slug) {
-    setSourceMode("github");
-    setInputValue(`https://github.com/${slug}`);
-    setError(null);
-  }
-
   return (
     <div className="min-h-screen flex flex-col bg-page">
       <header className="h-14 px-5 flex items-center gap-3 flex-shrink-0">
@@ -174,12 +169,12 @@ export default function HomePage() {
           </form>
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="text-[12.5px] text-muted mr-1">Try one:</span>
+            <span className="text-[12.5px] text-muted mr-1">See an example, no waiting:</span>
             {EXAMPLES.map((slug) => (
               <button
                 key={slug}
                 type="button"
-                onClick={() => tryExample(slug)}
+                onClick={() => navigate(demoPath(slug))}
                 className="h-7 px-2.5 rounded-full border border-line-strong text-[12px] font-mono text-fg-soft hover:text-fg hover:bg-surface transition-colors"
               >
                 {slug}

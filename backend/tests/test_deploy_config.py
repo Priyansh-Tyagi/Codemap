@@ -10,6 +10,7 @@ actually made or nearly made:
   * secrets in image -> an .env or *.db copied into a layer is there forever.
 """
 import os
+import shutil
 import re
 import subprocess
 
@@ -47,9 +48,12 @@ def test_deploy_files_use_lf_line_endings(path):
     assert b"\r" not in open(os.path.join(BACKEND, *path), "rb").read()
 
 
-def test_entrypoint_is_valid_shell_and_keeps_its_safety_rules():
-    script = os.path.join(DOCKER, "entrypoint.sh")
-    assert subprocess.run(["sh", "-n", script]).returncode == 0
+@pytest.mark.skipif(shutil.which("sh") is None, reason="needs a POSIX shell (not on plain Windows); CI runs it")
+def test_entrypoint_is_valid_shell():
+    assert subprocess.run(["sh", "-n", os.path.join(DOCKER, "entrypoint.sh")]).returncode == 0
+
+
+def test_entrypoint_keeps_its_safety_rules():
     text = read("docker", "entrypoint.sh")
     assert "umask 077" in text                       # DB, -wal, -shm owner-only
     assert "-if-replica-exists" in text              # first boot must not be an error
